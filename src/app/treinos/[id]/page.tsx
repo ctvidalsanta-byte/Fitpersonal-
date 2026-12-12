@@ -23,7 +23,7 @@ export default async function WorkoutPlanPage({
 
   const { data: items } = await supabase
     .from("workout_items")
-    .select("id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem")
+    .select("id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem,exercise:exercises(video_url)")
     .eq("workout_plan_id", id)
     .eq("trainer_id", user.id)
     .order("ordem", { ascending: true });
@@ -37,7 +37,7 @@ export default async function WorkoutPlanPage({
     <WorkoutDetail
       userId={user.id}
       plan={{ id: plan.id, nome: plan.nome, descricao: plan.descricao, studentName }}
-      initialItems={items ?? []}
+      initialItems={(items ?? []).map((item: any) => ({ ...item, video_url: Array.isArray(item.exercise) ? item.exercise[0]?.video_url ?? null : item.exercise?.video_url ?? null }))}
     />
   );
 }
