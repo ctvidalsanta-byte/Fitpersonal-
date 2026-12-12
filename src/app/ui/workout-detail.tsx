@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type ExerciseRow = {
   id: string;
+  exercise_id?: string | null;
   nome_exercicio: string;
   series: number;
   repeticoes: string;
@@ -40,6 +41,40 @@ export default function WorkoutDetail({
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [deletingVideoId, setDeletingVideoId] = useState<string | null>(null);
+
+  async function deleteExerciseVideo(item: ExerciseRow) {
+    if (!item.exercise_id || !item.video_url) return;
+    if (!window.confirm("Deseja realmente excluir o vídeo deste exercício?")) return;
+    setDeletingVideoId(item.id);
+    setNotice("");
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("exercises")
+      .update({ video_url: null })
+      .eq("id", item.exercise_id)
+      .eq("trainer_id", userId);
+    if (error) {
+      setNotice("Não foi possível excluir o vídeo: " + error.message);
+      setDeletingVideoId(null);
+      return;
+    }
+    const marker = "/storage/v1/object/public/workout-videos/";
+    const markerIndex = item.video_url.indexOf(marker);
+    if (markerIndex >= 0) {
+      const storagePath = decodeURIComponent(item.video_url.slice(markerIndex + marker.length).split("?")[0]);
+      const { error: storageError } = await supabase.storage.from("workout-videos").remove([storagePath]);
+      if (storageError) {
+        setNotice("O vídeo foi desvinculado do exercício, mas não foi possível apagar o arquivo: " + storageError.message);
+      } else {
+        setNotice("Vídeo excluído com sucesso. Você pode adicionar outro quando quiser.");
+      }
+    } else {
+      setNotice("Vídeo removido do exercício. Você pode adicionar outro quando quiser.");
+    }
+    setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, video_url: null } : entry));
+    setDeletingVideoId(null);
+  }
 
   async function addExercise(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,7 +122,7 @@ export default function WorkoutDetail({
         observacoes: notes.trim() || null,
         ordem: items.length,
       })
-      .select("id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem")
+      .select("id,exercise_id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem")
       .single();
 
     setBusy(false);
@@ -95,7 +130,7 @@ export default function WorkoutDetail({
       setNotice("O exercício foi criado, mas não entrou no plano: " + itemError.message);
       return;
     }
-    setItems((current) => [...current, { ...(item as ExerciseRow), video_url: uploadedVideoUrl || video.trim() || null }]);
+    setItems((current) => [...current, { ...(item as ExerciseRow), exercise_id: savedExercise.id, video_url: uploadedVideoUrl || video.trim() || null }]);
     setExercise("");
     setMuscle("");
     setEquipment("");
@@ -156,7 +191,7 @@ export default function WorkoutDetail({
                 <div className="student-info">
                   <b>{item.nome_exercicio}</b>
                   <small>{item.series} séries × {item.repeticoes} repetições · {item.carga || "Carga livre"} · {item.descanso_segundos ?? 0}s descanso</small>
-                  {item.observacoes && <small>{item.observacoes}</small>}{item.video_url && <a href={item.video_url} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#16803c",fontWeight:700}}>▶ Assistir vídeo demonstrativo</a>}
+                  {item.observacoes && <small>{item.observacoes}</small>}{item.video_url && <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,marginTop:6}}><a href={item.video_url} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#16803c",fontWeight:700}}>▶ Assistir vídeo demonstrativo</a><button type="button" onClick={() => deleteExerciseVideo(item)} disabled={deletingVideoId === item.id} style={{border:"1px solid #fecaca",background:"#fff5f5",color:"#b42318",borderRadius:8,padding:"6px 10px",fontSize:11,fontWeight:700,cursor:"pointer"}}>{deletingVideoId === item.id ? "Excluindo..." : "Excluir vídeo"}</button></div>}
                 </div>
               </article>
             ))}
