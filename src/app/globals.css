@@ -62,3 +62,44 @@
   .fp-sidebar{height:68px!important;min-height:68px!important}
   .fp-nav-item,.fp-nav-item.selected{font-size:8px!important}
 }
+
+
+/* FitPersonal — premium management screens */
+.fp-manager-shell{min-height:100vh;background:#f5f8f6;color:#1c3025}
+.fp-manager-shell .fp-sidebar{position:sticky;top:0;height:100vh;min-height:100vh}
+.fp-manager-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:190px;padding:26px 32px;margin:0 0 18px;border-radius:17px;background:radial-gradient(ellipse at 78% 45%,#347b50 0,#1b4b32 40%,#102f20 100%);color:#fff;box-shadow:0 13px 35px #173c291c}
+.fp-manager-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f2d1e 0%,transparent 85%);pointer-events:none}
+.fp-manager-hero>div:first-child{position:relative;z-index:1}
+.fp-manager-hero h2{font:800 clamp(24px,3vw,33px) Manrope;line-height:1.13;letter-spacing:-1px;margin:12px 0 7px}
+.fp-manager-hero h2 em{font-style:normal;color:#8ce9a9}
+.fp-manager-hero p{font-size:11px;color:#b6cdbd;margin:0}
+.fp-manager-hero-mark{font:900 clamp(50px,8vw,92px) Manrope;letter-spacing:-8px;color:#ffffff18;padding-right:5%;transform:rotate(-8deg)}
+.fp-manager-hero-mark span{color:#85e7a3}
+.fp-manager-stats{margin:0 0 18px}
+.fp-manager-stats .fp-stat-card{min-height:110px}
+.fp-manager-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:start}
+.fp-manager-grid>.fp-panel{min-width:0;height:100%}
+.fp-manager-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fp-manager-form label{display:grid;gap:7px;font-size:10px;font-weight:800;color:#506257;min-width:0}
+.fp-manager-form input,.fp-manager-form select,.fp-manager-form textarea{width:100%;min-width:0;border:1px solid #e1eae3;border-radius:9px;padding:11px 12px;background:#fbfdfb;color:#263b2e;font:500 11px inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.fp-manager-form input:focus,.fp-manager-form select:focus,.fp-manager-form textarea:focus{border-color:#69c98b;box-shadow:0 0 0 3px #69c98b20}
+.fp-manager-form textarea{resize:vertical}
+.fp-field-wide{grid-column:1/-1}
+.fp-manager-form .fp-primary{border:0;min-height:42px}
+.fp-manager-count{width:34px;height:34px;border-radius:10px;background:#e8f7ed;color:#258c50;display:grid;place-items:center;font-size:12px;font-weight:900}
+.fp-manager-list{display:grid}
+.fp-manager-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #eef2ef;min-width:0}
+.fp-manager-item-icon{width:37px;height:37px;flex:0 0 37px;border-radius:11px;background:#e8f7ed;color:#278e51;display:grid;place-items:center;font-size:18px}
+.fp-manager-item-copy{display:grid;gap:5px;flex:1;min-width:0}
+.fp-manager-item-copy b{font-size:11px;color:#304439}
+.fp-manager-item-copy small{font-size:9px;color:#8d9b92;overflow-wrap:anywhere}
+.fp-manager-open{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#f0f7f2;color:#278e51;text-decoration:none;font-weight:900}
+.fp-assessment-hero{background:radial-gradient(ellipse at 78% 45%,#496d91 0,#263e5a 42%,#192d45 100%)}
+.fp-assessment-hero h2 em{color:#a9d4ff}
+.fp-assessment-hero .fp-manager-hero-mark span{color:#a9d4ff}
+.fp-bmi{align-self:end;display:grid;gap:3px;padding:10px 13px;border-radius:10px;background:#e8f7ed;color:#398457}
+.fp-bmi small{font-size:9px;font-weight:800}
+.fp-bmi strong{font:800 22px Manrope;color:#205d39}
+@media(max-width:1050px){.fp-manager-grid{grid-template-columns:1fr}.fp-manager-grid>.fp-panel{height:auto}}
+@media(max-width:760px){.fp-manager-shell .fp-sidebar{position:fixed!important;top:auto!important;height:72px!important;min-height:72px!important}.fp-manager-shell .fp-content{padding-bottom:82px}.fp-manager-shell .fp-page{padding:22px 14px}.fp-manager-hero{min-height:170px;padding:20px}.fp-manager-hero-mark{font-size:54px}.fp-manager-form{gap:10px}.fp-manager-grid{grid-template-columns:1fr}.fp-manager-shell .fp-topbar{padding:0 16px}}
+@media(max-width:430px){.fp-manager-form{grid-template-columns:1fr}.fp-manager-form label,.fp-manager-form .fp-field-wide{grid-column:1}.fp-manager-hero-mark{display:none}.fp-manager-stats .fp-stat-card{min-height:100px}}
