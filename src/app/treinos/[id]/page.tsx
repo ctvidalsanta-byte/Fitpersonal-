@@ -23,7 +23,7 @@ export default async function WorkoutPlanPage({
 
   const { data: items } = await supabase
     .from("workout_items")
-    .select("id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem,exercise:exercises(video_url)")
+    .select("id,exercise_id,nome_exercicio,series,repeticoes,carga,descanso_segundos,observacoes,ordem,exercise:exercises(video_url)")
     .eq("workout_plan_id", id)
     .eq("trainer_id", user.id)
     .order("ordem", { ascending: true });
