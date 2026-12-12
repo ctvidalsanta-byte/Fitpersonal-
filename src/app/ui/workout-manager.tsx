@@ -12,7 +12,7 @@ type Plan = {
   data_inicio: string | null;
   data_fim: string | null;
   status: string;
-  student: { nome: string } | null;
+  student: { nome: string }[];
 };
 
 export default function WorkoutManager({
@@ -122,7 +122,7 @@ export default function WorkoutManager({
                 <div className="student-avatar">▤</div>
                 <div className="student-info">
                   <b>{plan.nome}</b>
-                  <small>{plan.student?.nome ?? "Aluno"} · {plan.descricao || "Sem descrição"}</small>
+                  <small>{plan.student?.[0]?.nome ?? "Aluno"} · {plan.descricao || "Sem descrição"}</small>
                   <small>{plan.data_inicio || "Sem início definido"} {plan.data_fim ? " até " + plan.data_fim : ""}</small>
                 </div>
                 <span className="status">{plan.status}</span>
