@@ -52,14 +52,15 @@ export default function Dashboard({ user, profile, initialStudents, counts }: {
   return <main className="fp-shell" style={{ "--fp-accent": color } as React.CSSProperties}>
     <aside className="fp-sidebar">
       <Link href="/painel" className="fp-brand"><span className="fp-brand-icon">F<span>P</span></span><span>fit<span>personal</span><small>TRAINER STUDIO</small></span></Link>
-      <div className="fp-menu-label">WORKSPACE</div>
-      <nav className="fp-nav">
-        <Link href="/painel" className="fp-nav-item selected"><Icon name="grid"/>Visão geral</Link>
-        <a href="#alunos" className="fp-nav-item"><Icon name="users"/>Meus alunos<span className="fp-nav-count">{students.length}</span></a>
-        <Link href="/treinos" className="fp-nav-item"><Icon name="dumbbell"/>Treinos</Link>
-        <Link href="/avaliacoes" className="fp-nav-item"><Icon name="clipboard"/>Avaliações</Link>
-        <a href="#evolucao" className="fp-nav-item"><Icon name="chart"/>Evolução</a>
+      <div className="fp-menu-label">MENU PRINCIPAL</div>
+      <nav className="fp-nav" aria-label="Navegação principal">
+        <Link href="/painel" className="fp-nav-item selected" aria-current="page"><Icon name="grid"/><span>Visão geral</span></Link>
+        <a href="#alunos" className="fp-nav-item"><Icon name="users"/><span>Meus alunos</span><span className="fp-nav-count">{students.length}</span></a>
+        <Link href="/treinos" className="fp-nav-item"><Icon name="dumbbell"/><span>Treinos</span><span className="fp-nav-arrow">↗</span></Link>
+        <Link href="/avaliacoes" className="fp-nav-item"><Icon name="clipboard"/><span>Avaliações</span><span className="fp-nav-arrow">↗</span></Link>
+        <a href="#evolucao" className="fp-nav-item"><Icon name="chart"/><span>Evolução</span></a>
       </nav>
+      <div className="fp-nav-caption">SEU ESPAÇO DE TRABALHO</div>
       <div className="fp-sidebar-bottom">
         <div className="fp-help-card"><span className="fp-help-orb"><Icon name="bolt" size={17}/></span><b>Seu próximo nível</b><p>Organize seus alunos e acompanhe cada conquista.</p><span className="fp-help-line"><i/></span></div>
         <button className="fp-logout" onClick={logout}><Icon name="logout" size={18}/>Sair da conta</button>
