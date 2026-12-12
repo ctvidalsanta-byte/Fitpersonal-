@@ -13,6 +13,7 @@ type ExerciseRow = {
   descanso_segundos: number | null;
   observacoes: string | null;
   ordem: number;
+  video_url?: string | null;
 };
 
 export default function WorkoutDetail({
@@ -30,6 +31,8 @@ export default function WorkoutDetail({
   const [equipment, setEquipment] = useState("");
   const [instructions, setInstructions] = useState("");
   const [video, setVideo] = useState("");
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState("");
   const [sets, setSets] = useState("3");
   const [reps, setReps] = useState("12");
   const [load, setLoad] = useState("");
@@ -43,6 +46,14 @@ export default function WorkoutDetail({
     setBusy(true);
     setNotice("");
     const supabase = createClient();
+    let uploadedVideoUrl: string | null = null;
+    if (videoFile) {
+      const extension = videoFile.name.split(".").pop()?.toLowerCase() || "mp4";
+      const path = userId + "/" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await supabase.storage.from("workout-videos").upload(path, videoFile, { contentType: videoFile.type, upsert: false });
+      if (uploadError) { setBusy(false); setNotice("Não foi possível enviar o vídeo: " + uploadError.message); return; }
+      uploadedVideoUrl = supabase.storage.from("workout-videos").getPublicUrl(path).data.publicUrl;
+    }
     const { data: savedExercise, error: exerciseError } = await supabase
       .from("exercises")
       .insert({
@@ -51,7 +62,7 @@ export default function WorkoutDetail({
         grupo_muscular: muscle.trim() || null,
         equipamento: equipment.trim() || null,
         instrucoes: instructions.trim() || null,
-        video_url: video.trim() || null,
+        video_url: uploadedVideoUrl || video.trim() || null,
       })
       .select("id")
       .single();
@@ -90,6 +101,8 @@ export default function WorkoutDetail({
     setEquipment("");
     setInstructions("");
     setVideo("");
+    setVideoFile(null);
+    setVideoPreview("");
     setSets("3");
     setReps("12");
     setLoad("");
@@ -124,7 +137,7 @@ export default function WorkoutDetail({
             <label>Descanso (seg.)<input type="number" min="0" value={rest} onChange={(e) => setRest(e.target.value)} /></label>
           </div>
           <label>Instruções de execução<textarea rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Orientações para execução correta..." /></label>
-          <label>Link de vídeo demonstrativo<input type="url" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://..." /></label>
+          <div style={{display:"grid",gap:9}}><label>Vídeo demonstrativo do exercício<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/3gpp" onChange={(e) => { const file=e.target.files?.[0]??null; if(file && file.size>100*1024*1024){setNotice("O vídeo deve ter no máximo 100 MB.");e.currentTarget.value="";return;} setVideoFile(file); setVideoPreview(file?URL.createObjectURL(file):""); setVideo(""); }} /></label><small style={{color:"#78847d"}}>Escolha um vídeo da galeria do celular (MP4, MOV ou WebM; até 100 MB).</small>{videoPreview && <video src={videoPreview} controls playsInline style={{width:"100%",maxWidth:360,borderRadius:12,background:"#101a14"}} />}<label>Ou cole um link de vídeo<input type="url" value={video} onChange={(e) => {setVideo(e.target.value);if(e.target.value){setVideoFile(null);setVideoPreview("");}}} placeholder="https://youtube.com/..." /></label></div>
           <label>Observações para o aluno<textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: controlar a descida, manter postura..." /></label>
           <button className="primary" disabled={busy}>{busy ? "Salvando..." : "Adicionar exercício ao treino"}</button>
         </form>
@@ -143,7 +156,7 @@ export default function WorkoutDetail({
                 <div className="student-info">
                   <b>{item.nome_exercicio}</b>
                   <small>{item.series} séries × {item.repeticoes} repetições · {item.carga || "Carga livre"} · {item.descanso_segundos ?? 0}s descanso</small>
-                  {item.observacoes && <small>{item.observacoes}</small>}
+                  {item.observacoes && <small>{item.observacoes}</small>}{item.video_url && <a href={item.video_url} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#16803c",fontWeight:700}}>▶ Assistir vídeo demonstrativo</a>}
                 </div>
               </article>
             ))}
