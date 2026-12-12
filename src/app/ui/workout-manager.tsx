@@ -1,136 +1,24 @@
 "use client";
-
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Student = { id: string; nome: string };
-type Plan = {
-  id: string;
-  nome: string;
-  descricao: string | null;
-  data_inicio: string | null;
-  data_fim: string | null;
-  status: string;
-  student: { nome: string }[];
-};
+type Plan = { id:string; nome:string; descricao:string|null; data_inicio:string|null; data_fim:string|null; status:string; student:{nome:string}[] };
 
-export default function WorkoutManager({
-  userId,
-  students,
-  initialPlans,
-}: {
-  userId: string;
-  students: Student[];
-  initialPlans: Plan[];
-}) {
-  const [plans, setPlans] = useState(initialPlans);
-  const [studentId, setStudentId] = useState(students[0]?.id ?? "");
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+function Nav({active}:{active:"treinos"|"avaliacoes"}) {
+  return <aside className="fp-sidebar"><Link href="/painel" className="fp-brand"><span className="fp-brand-icon">F<span>P</span></span><span>fit<span>personal</span><small>TRAINER STUDIO</small></span></Link><div className="fp-menu-label">MENU PRINCIPAL</div><nav className="fp-nav" aria-label="Navegação principal"><Link href="/painel" className="fp-nav-item"><span>▦</span><span>Visão geral</span></Link><Link href="/painel#alunos" className="fp-nav-item"><span>♙</span><span>Meus alunos</span></Link><Link href="/treinos" className={"fp-nav-item "+(active==="treinos"?"selected":"")} aria-current={active==="treinos"?"page":undefined}><span>✣</span><span>Treinos</span></Link><Link href="/avaliacoes" className={"fp-nav-item "+(active==="avaliacoes"?"selected":"")} aria-current={active==="avaliacoes"?"page":undefined}><span>▤</span><span>Avaliações</span></Link></nav><div className="fp-sidebar-bottom"><div className="fp-help-card"><b>Seu próximo nível</b><p>Organize sua rotina e acompanhe cada conquista.</p></div><Link href="/painel" className="fp-logout">← Voltar ao painel</Link></div></aside>;
+}
 
-  async function createPlan(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!studentId) {
-      setNotice("Cadastre um aluno antes de criar um treino.");
-      return;
-    }
-    setBusy(true);
-    setNotice("");
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from("workout_plans")
-      .insert({
-        trainer_id: userId,
-        student_id: studentId,
-        nome: name.trim(),
-        descricao: description.trim() || null,
-        data_inicio: start || null,
-        data_fim: end || null,
-      })
-      .select("id,nome,descricao,data_inicio,data_fim,status,student:students(nome)")
-      .single();
-    setBusy(false);
-    if (error) {
-      setNotice("Não foi possível salvar o treino: " + error.message);
-      return;
-    }
-    setPlans((current) => [data as Plan, ...current]);
-    setName("");
-    setDescription("");
-    setStart("");
-    setEnd("");
-    setNotice("Plano de treino criado com sucesso.");
-  }
-
-  return (
-    <main className="main-area" style={{ minHeight: "100vh", padding: "32px", background: "#f7f9fc" }}>
-      <header className="topbar" style={{ marginBottom: 28 }}>
-        <div>
-          <span className="eyebrow">GESTÃO DE TREINOS</span>
-          <h2>Planos de treino</h2>
-          <p className="muted">Organize os programas de cada aluno.</p>
-        </div>
-        <Link href="/painel" className="primary" style={{ textDecoration: "none" }}>Voltar ao painel</Link>
-      </header>
-
-      <section className="panel" style={{ maxWidth: 760, marginBottom: 24 }}>
-        <div className="panel-head">
-          <div><h3>Novo plano</h3><p>Defina o aluno, o nome e o período do programa.</p></div>
-        </div>
-        {students.length === 0 ? (
-          <div className="empty">
-            <b>Nenhum aluno cadastrado</b>
-            <p>Cadastre seu primeiro aluno para começar a montar os treinos.</p>
-            <Link href="/painel" className="primary" style={{ textDecoration: "none" }}>Ir para alunos</Link>
-          </div>
-        ) : (
-          <form onSubmit={createPlan} style={{ display: "grid", gap: 14 }}>
-            <label>Aluno
-              <select required value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-                {students.map((student) => <option key={student.id} value={student.id}>{student.nome}</option>)}
-              </select>
-            </label>
-            <label>Nome do plano
-              <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Hipertrofia — divisão A/B/C" />
-            </label>
-            <label>Descrição
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Objetivos, frequência semanal e orientações..." rows={3} />
-            </label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>
-              <label>Data de início<input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-              <label>Data de término<input type="date" value={end} onChange={(e) => setEnd(e.target.value)} min={start || undefined} /></label>
-            </div>
-            <button className="primary" disabled={busy}>{busy ? "Salvando..." : "Criar plano de treino"}</button>
-          </form>
-        )}
-        {notice && <p className="notice" role="status">{notice}</p>}
-      </section>
-
-      <section className="panel">
-        <div className="panel-head"><div><h3>Planos cadastrados</h3><p>{plans.length} plano(s) no total.</p></div></div>
-        {plans.length === 0 ? (
-          <div className="empty"><b>Seus planos aparecerão aqui</b><p>Crie o primeiro plano para organizar a rotina dos seus alunos.</p></div>
-        ) : (
-          <div className="student-list">
-            {plans.map((plan) => (
-              <article className="student-row" key={plan.id}>
-                <div className="student-avatar">▤</div>
-                <div className="student-info">
-                  <b>{plan.nome}</b>
-                  <small>{plan.student?.[0]?.nome ?? "Aluno"} · {plan.descricao || "Sem descrição"}</small>
-                  <small>{plan.data_inicio || "Sem início definido"} {plan.data_fim ? " até " + plan.data_fim : ""}</small>
-                </div>
-                <a className="primary" href={`/treinos/${plan.id}`} style={{ textDecoration: "none" }}>Abrir treino</a><span className="status">{plan.status}</span>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
-  );
+export default function WorkoutManager({userId,students,initialPlans}:{userId:string;students:Student[];initialPlans:Plan[]}) {
+ const [plans,setPlans]=useState(initialPlans),[studentId,setStudentId]=useState(students[0]?.id??""),[name,setName]=useState(""),[description,setDescription]=useState(""),[start,setStart]=useState(""),[end,setEnd]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
+ async function createPlan(event:React.FormEvent<HTMLFormElement>){event.preventDefault();if(!studentId){setNotice("Cadastre um aluno antes de criar um treino.");return;}setBusy(true);setNotice("");const supabase=createClient();const {data,error}=await supabase.from("workout_plans").insert({trainer_id:userId,student_id:studentId,nome:name.trim(),descricao:description.trim()||null,data_inicio:start||null,data_fim:end||null}).select("id,nome,descricao,data_inicio,data_fim,status,student:students(nome)").single();setBusy(false);if(error){setNotice("Não foi possível salvar o treino: "+error.message);return;}setPlans(current=>[data as Plan,...current]);setName("");setDescription("");setStart("");setEnd("");setNotice("Plano de treino criado com sucesso.");}
+ const active=plans.filter(p=>p.status==="ativo").length;
+ return <main className="fp-shell fp-manager-shell"><Nav active="treinos"/><section className="fp-content"><header className="fp-topbar"><div className="fp-breadcrumb">Workspace <span>/</span> <b>Treinos</b></div><span className="fp-live"><i/> AMBIENTE DE TREINAMENTO</span></header><div className="fp-page">
+ <section className="fp-greeting"><div><span className="fp-kicker">PLANEJAMENTO E PERFORMANCE</span><h1>Central de treinos <span>✦</span></h1><p>Crie programas personalizados e mantenha cada aluno no caminho certo.</p></div><a className="fp-primary" href="#novo-plano">＋ Criar plano</a></section>
+ <section className="fp-manager-hero"><div><span className="fp-hero-tag">✦ TREINAMENTO INTELIGENTE</span><h2>Consistência gera<br/><em>grandes resultados.</em></h2><p>Um espaço organizado para transformar objetivos em evolução.</p></div><div className="fp-manager-hero-mark">FIT<span>+</span></div></section>
+ <section className="fp-stats fp-manager-stats"><article className="fp-stat-card"><span className="fp-stat-label">PLANOS CADASTRADOS</span><strong>{plans.length}</strong><p>Total de programas criados</p></article><article className="fp-stat-card"><span className="fp-stat-label">PLANOS ATIVOS</span><strong>{active}</strong><p>Em acompanhamento</p></article><article className="fp-stat-card"><span className="fp-stat-label">ALUNOS DISPONÍVEIS</span><strong>{students.length}</strong><p>Prontos para receber planos</p></article></section>
+ <section className="fp-manager-grid"><article className="fp-panel" id="novo-plano"><div className="fp-panel-head"><div><span className="fp-kicker">COMECE POR AQUI</span><h3>Novo plano de treino</h3><p>Defina o aluno, o objetivo e o período do programa.</p></div></div>{students.length===0?<div className="fp-empty"><b>Nenhum aluno cadastrado</b><p>Cadastre seu primeiro aluno para começar a montar os treinos.</p><Link href="/painel" className="fp-primary">Ir para alunos</Link></div>:<form className="fp-manager-form" onSubmit={createPlan}><label>Aluno<select required value={studentId} onChange={e=>setStudentId(e.target.value)}>{students.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></label><label>Nome do plano<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Hipertrofia — divisão A/B/C"/></label><label className="fp-field-wide">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="Objetivos, frequência semanal e orientações..." rows={3}/></label><label>Data de início<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Data de término<input type="date" value={end} onChange={e=>setEnd(e.target.value)} min={start||undefined}/></label><button className="fp-primary fp-field-wide" disabled={busy}>{busy?"Salvando...":"＋ Criar plano de treino"}</button></form>}{notice&&<p className="fp-notice" role="status">{notice}</p>}</article>
+ <article className="fp-panel"><div className="fp-panel-head"><div><span className="fp-kicker">BIBLIOTECA</span><h3>Seus programas</h3><p>{plans.length} plano(s) no total.</p></div><span className="fp-manager-count">{plans.length}</span></div>{plans.length===0?<div className="fp-empty"><b>Seus planos aparecerão aqui</b><p>Crie o primeiro plano para organizar a rotina dos seus alunos.</p></div>:<div className="fp-manager-list">{plans.map(p=><article className="fp-manager-item" key={p.id}><div className="fp-manager-item-icon">✣</div><div className="fp-manager-item-copy"><b>{p.nome}</b><small>{p.student?.[0]?.nome??"Aluno"} · {p.descricao||"Sem descrição"}</small><small>{p.data_inicio||"Sem início definido"}{p.data_fim?" até "+p.data_fim:""}</small></div><span className={"fp-status "+(p.status==="ativo"?"active":"")}>{p.status}</span><Link href={"/treinos/"+p.id} className="fp-manager-open" aria-label={"Abrir "+p.nome}>↗</Link></article>)}</div>}</article></section>
+ <footer className="fp-footer">FITPERSONAL <span>•</span> TRAINER STUDIO <span className="fp-footer-right">Seu trabalho. Seus resultados.</span></footer></div></section></main>;
 }
