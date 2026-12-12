@@ -95,7 +95,7 @@ export default function WorkoutDetail({
       setNotice("O exercício foi criado, mas não entrou no plano: " + itemError.message);
       return;
     }
-    setItems((current) => [...current, item as ExerciseRow]);
+    setItems((current) => [...current, { ...(item as ExerciseRow), video_url: uploadedVideoUrl || video.trim() || null }]);
     setExercise("");
     setMuscle("");
     setEquipment("");
