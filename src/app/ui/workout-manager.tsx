@@ -125,7 +125,7 @@ export default function WorkoutManager({
                   <small>{plan.student?.[0]?.nome ?? "Aluno"} · {plan.descricao || "Sem descrição"}</small>
                   <small>{plan.data_inicio || "Sem início definido"} {plan.data_fim ? " até " + plan.data_fim : ""}</small>
                 </div>
-                <span className="status">{plan.status}</span>
+                <a className="primary" href={`/treinos/${plan.id}`} style={{ textDecoration: "none" }}>Abrir treino</a><span className="status">{plan.status}</span>
               </article>
             ))}
           </div>
